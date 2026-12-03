@@ -160,6 +160,8 @@ void generate_matrix(const Poni& poni,
                     if (phi_bins) {
                         // convert atan2 from [-pi, pi] to [0, 360] degrees
                         float phi = atan2f(-pos[0], -pos[1]) / M_PI*180.0f + 180.0f;
+                        // wrap into [phi_bins[0], phi_bins[0] + 360) so sectors crossing 0/360 work
+                        phi = phi_bins[0] + fmodf(fmodf(phi - phi_bins[0], 360.0f) + 360.0f, 360.0f);
                         
                         auto lower = std::lower_bound(phi_bins, 
                                                       phi_bins+nphi_bins+1, 
