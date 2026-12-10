@@ -26,6 +26,8 @@ class Detector():
     def factory(cls, name, config = {}):
         cls = globals().get(name)
         if inspect.isclass(cls) and issubclass(cls, Detector):
+            if issubclass(cls, NexusDetector):
+                return cls(**config)
             ms=cls.shape if \
                 not 'max_shape' in config else config['max_shape'] 
             p1=cls.pixel1 if \
