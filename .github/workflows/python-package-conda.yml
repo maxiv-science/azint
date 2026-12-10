@@ -87,34 +87,33 @@ jobs:
             ${{ github.workspace }}/conda-bld/**/*.conda
 
   build-macos:
-    runs-on: macos-14
     timeout-minutes: 30
     strategy:
+      fail-fast: false
       matrix:
-        arch: [x86_64, arm64]
+        include:
+          - arch: x86_64
+            runner: macos-15-intel
+          - arch: arm64
+            runner: macos-14
+    runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: conda-incubator/setup-miniconda@v3
-        with:
-          miniforge-version: latest
-          architecture: ${{ matrix.arch }}
-          channels: conda-forge
-          channel-priority: strict
-          conda-remove-defaults: true
-      - name: Configure conda channels
-        shell: bash -l {0}
+      - name: Install Miniforge
+        run: |
+          curl -L -o miniforge.sh \
+            https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-MacOSX-${{ matrix.arch }}.sh
+          bash miniforge.sh -b -p "$HOME/miniforge"
+          echo "$HOME/miniforge/bin" >> "$GITHUB_PATH"
+      - name: Configure conda and install tools
         run: |
           conda config --remove channels defaults || true
-          conda config --add channels defaults
           conda config --add channels conda-forge
           conda config --set channel_priority strict
-      - name: Install rattler-build
-        shell: bash -l {0}
-        run: conda install -y rattler-build setuptools_scm git
+          conda install -y rattler-build setuptools_scm git
       - name: Build package
-        shell: bash -l {0}
         run: |
           export SETUPTOOLS_SCM_PRETEND_VERSION=$(python -m setuptools_scm)
           echo "Version: $SETUPTOOLS_SCM_PRETEND_VERSION"
