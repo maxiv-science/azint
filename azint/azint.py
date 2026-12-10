@@ -125,6 +125,15 @@ def setup_radial_bins(poni, radial_bins, unit, tth):
 def setup_azimuth_bins(azimuth_bins):
     if azimuth_bins is None:
         return None
+    if not isinstance(azimuth_bins, Iterable):
+        azimuth_bins = np.linspace(0, 360, azimuth_bins + 1)
+    else:
+        azimuth_bins = np.asarray(azimuth_bins, dtype=float)
+        if azimuth_bins.ndim != 1 or azimuth_bins.size < 2 or np.any(np.diff(azimuth_bins) <= 0):
+            raise ValueError("azimuth_bins must be strictly increasing")
+        if azimuth_bins[-1] - azimuth_bins[0] > 360:
+            raise ValueError("azimuth_bins must span at most 360 degrees")
+    return azimuth_bins
     
     if not isinstance(azimuth_bins, Iterable):
         azimuth_bins = np.linspace(0, 360, azimuth_bins+1)
