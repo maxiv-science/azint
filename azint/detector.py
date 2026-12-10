@@ -24,21 +24,16 @@ class Detector():
      
     @classmethod
     def factory(cls, name, config = {}):
-        cls = globals().get(name)
-        if inspect.isclass(cls) and issubclass(cls, Detector):
-            ms=cls.shape if \
-                not 'max_shape' in config else config['max_shape'] 
-            p1=cls.pixel1 if \
-                not 'pixel1' in config else config['pixel1'] 
-            p2=cls.pixel2 if \
-                not 'pixel2' in config else config['pixel2']
-            pc=None if \
-                not 'pixel_corners' in config else config['pixel_corners']
-            return cls(p1,p2,ms,pc)
-##            return cls(**config)
-
-        else:
-            raise RuntimeError(f'Detector {name} not supported')
+        det = globals().get(name)
+        if inspect.isclass(det) and issubclass(det, Detector):
+            if issubclass(det, NexusDetector):
+                return det(**config)
+            ms = config.get('max_shape', det.shape)
+            p1 = config.get('pixel1', det.pixel1)
+            p2 = config.get('pixel2', det.pixel2)
+            pc = config.get('pixel_corners')
+            return det(p1, p2, ms, pc)
+        raise RuntimeError(f'Detector {name} not supported')
     
     
     def get_pixel_corners(self, pixel1, pixel2, shape):
